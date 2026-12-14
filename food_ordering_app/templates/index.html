@@ -1,1 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Food Ordering System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Online Food Ordering System</h1>
+    <p>Flask monolith: menu, cart, payment and delivery in one application</p>
+  </header>
 
+  <main>
+    <section id="menu">
+      <h2>Menu</h2>
+      {% for item in menu %}
+      <div class="row">
+        <span>{{ item['name'] }} &ndash; &#8377;{{ '%.0f' % item['price'] }}</span>
+        <form method="post" action="{{ url_for('add_to_cart', item_id=item['id']) }}">
+          <button type="submit">Add</button>
+        </form>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section id="cart">
+      <h2>Your cart</h2>
+      {% if cart_items %}
+        {% for item in cart_items %}
+        <div class="row">
+          <span>{{ item['name'] }} &times; {{ item['quantity'] }}</span>
+          <span>&#8377;{{ '%.0f' % item['subtotal'] }}</span>
+        </div>
+        {% endfor %}
+        <p class="total">Total: &#8377;{{ '%.0f' % cart_total }}</p>
+        <form method="post" action="{{ url_for('checkout') }}" class="checkout">
+          <input type="text" name="customer" placeholder="Your name" required>
+          <button type="submit">Pay and place order</button>
+        </form>
+      {% else %}
+        <p class="muted">Your cart is empty.</p>
+      {% endif %}
+    </section>
+
+    <section id="orders">
+      <h2>Orders</h2>
+      {% for order in orders %}
+      <div class="order">
+        <strong>Order #{{ order['id'] }}</strong> &ndash; {{ order['customer'] }}
+        <div class="muted">
+          {% for line in order_items[order['id']] %}{{ line['name'] }} &times; {{ line['quantity'] }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </div>
+        <div>&#8377;{{ '%.0f' % order['total'] }} &middot; Payment: {{ order['payment'] }} &middot; Delivery: {{ order['delivery'] }}</div>
+        {% if order['delivery'] != 'Delivered' %}
+        <form method="post" action="{{ url_for('advance', order_id=order['id']) }}">
+          <button type="submit">Update delivery status</button>
+        </form>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="muted">No orders yet.</p>
+      {% endfor %}
+    </section>
+  </main>
+</body>
+</html>
